@@ -1,12 +1,12 @@
-SELECT personId                AS WCAid,
-       personName              AS name,
-       COUNT(DISTINCT eventId) AS nPodiumsInDifferentEvents
-FROM   Results r
-       JOIN Competitions comp ON r.competitionId = comp.id
-       JOIN Countries c ON r.countryId = c.id
-WHERE  r.roundTypeId IN ( 'f', 'c' )
+SELECT person_id               AS WCAid,
+       person_name             AS name,
+       COUNT(DISTINCT event_id) AS nPodiumsInDifferentEvents
+FROM   results r
+       JOIN competitions comp ON r.competition_id = comp.id
+       JOIN countries c ON r.country_id = c.id
+WHERE  r.round_type_id IN ( 'f', 'c' )
        AND r.pos IN ( 1, 2, 3 )
        AND r.best > 0
-       AND r.countryId = 'Italy'
-GROUP BY r.personId, r.personName
+       AND r.country_id = 'Italy'
+GROUP BY r.person_id, r.person_name
 ORDER BY nPodiumsInDifferentEvents DESC 
