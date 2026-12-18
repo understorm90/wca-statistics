@@ -1,4 +1,18 @@
--- Competitors without a result in an event get the last world rank + 1
+-- World ranks are computed from results: the ranks tables are empty on the statistics website
+-- Competitors without a result in an event get the number of ranked people + 1
+WITH world_ranks AS (
+    SELECT event_id,
+           person_id,
+           RANK() OVER (PARTITION BY event_id ORDER BY MIN(best)) AS world_rank
+    FROM   results
+    WHERE  best > 0
+           AND event_id IN ('222', '333', '444', '555', '666', '777', '333bf', '333mbf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333ft', 'magic', 'mmagic')
+    GROUP  BY event_id, person_id
+), last_ranks AS (
+    SELECT event_id, COUNT(*) + 1 AS last_rank
+    FROM   world_ranks
+    GROUP  BY event_id
+)
 SELECT p.name AS `Name`,
        p.wca_id AS `WCA ID`,
        SUM(IFNULL(r.world_rank, e.last_rank)) AS `Sum of world ranks`,
@@ -23,11 +37,8 @@ SELECT p.name AS `Name`,
        MAX(CASE WHEN e.event_id = 'magic' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Magic`,
        MAX(CASE WHEN e.event_id = 'mmagic' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Master Magic`
 FROM   persons p
-       CROSS JOIN (SELECT event_id, COUNT(*) + 1 AS last_rank
-                   FROM   ranks_single
-                   WHERE  event_id IN ('222', '333', '444', '555', '666', '777', '333bf', '333mbf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333ft', 'magic', 'mmagic')
-                   GROUP  BY event_id) e
-       LEFT JOIN ranks_single r ON r.person_id = p.wca_id AND r.event_id = e.event_id
+       CROSS JOIN last_ranks e
+       LEFT JOIN world_ranks r ON r.person_id = p.wca_id AND r.event_id = e.event_id
 WHERE  p.sub_id = 1
        AND p.country_id = 'Italy'
 GROUP  BY p.wca_id, p.name
