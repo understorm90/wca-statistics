@@ -1,48 +1,35 @@
-SELECT name Name, wca_id, country_id Country, r2 + r3 + r4 + r5 + r6 + r7 + r3bf + r3mbf + r3fm + r3oh + clock + minx + pyram + skewb + sq1 + 444bf + 555bf + r3ft + magic + mmagic Sum, 
-    r2 '2x2',
-    r3 '3x3',
-    r4 '4x4',
-    r5 '5x5',
-    r6 '6x6',
-    r7 '7x7',
-    r3bf '3x3 blindfolded',
-    r3mbf '3x3 multibld',
-    r3fm '3x3 fewest moves',
-    r3oh '3x3 one handed',
-    clock 'Clock',
-    minx 'Megaminx',
-    pyram 'Pyraminx',
-    skewb 'Skewb',
-    sq1 'Square-1',
-    444bf '4x4 blindfolded',
-    555bf '5x5 blindfolded',
-    r3ft '3x3 with feet',
-    magic 'Magic',
-    mmagic 'Master Magic'
-FROM (
-    SELECT p.wca_id,
-        p.name,
-        p.country_id,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '222'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '222'))) r2,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333'))) r3,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '444'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '444'))) r4,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '555'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '555'))) r5,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '666'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '666'))) r6,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '777'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '777'))) r7,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333bf'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333bf'))) r3bf,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333mbf'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333mbf'))) r3mbf,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333fm'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333fm'))) r3fm,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333oh'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333oh'))) r3oh,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'clock'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'clock'))) clock,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'minx'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'minx'))) minx,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'pyram'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'pyram'))) pyram,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'skewb'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'skewb'))) skewb,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'sq1'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'sq1'))) sq1,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '444bf'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '444bf'))) 444bf,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '555bf'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '555bf'))) 555bf,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = '333ft'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = '333ft'))) r3ft,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'magic'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'magic'))) magic,
-        (SELECT IFNULL((SELECT world_rank FROM ranks_single WHERE person_id = p.wca_id AND event_id = 'mmagic'),(SELECT COUNT(world_rank)+1 FROM ranks_single where event_id = 'mmagic'))) mmagic
-    FROM persons p WHERE p.sub_id = 1 AND p.country_id = 'Italy') r
-WHERE country_id = 'Italy'
-ORDER BY Sum ASC
+-- Competitors without a result in an event get the last world rank + 1
+SELECT p.name AS `Name`,
+       p.wca_id AS `WCA ID`,
+       SUM(IFNULL(r.world_rank, e.last_rank)) AS `Sum of world ranks`,
+       MAX(CASE WHEN e.event_id = '222' THEN IFNULL(r.world_rank, e.last_rank) END) AS `2x2`,
+       MAX(CASE WHEN e.event_id = '333' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3`,
+       MAX(CASE WHEN e.event_id = '444' THEN IFNULL(r.world_rank, e.last_rank) END) AS `4x4`,
+       MAX(CASE WHEN e.event_id = '555' THEN IFNULL(r.world_rank, e.last_rank) END) AS `5x5`,
+       MAX(CASE WHEN e.event_id = '666' THEN IFNULL(r.world_rank, e.last_rank) END) AS `6x6`,
+       MAX(CASE WHEN e.event_id = '777' THEN IFNULL(r.world_rank, e.last_rank) END) AS `7x7`,
+       MAX(CASE WHEN e.event_id = '333bf' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3 blindfolded`,
+       MAX(CASE WHEN e.event_id = '333mbf' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3 multi-blind`,
+       MAX(CASE WHEN e.event_id = '333fm' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3 fewest moves`,
+       MAX(CASE WHEN e.event_id = '333oh' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3 one-handed`,
+       MAX(CASE WHEN e.event_id = 'clock' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Clock`,
+       MAX(CASE WHEN e.event_id = 'minx' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Megaminx`,
+       MAX(CASE WHEN e.event_id = 'pyram' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Pyraminx`,
+       MAX(CASE WHEN e.event_id = 'skewb' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Skewb`,
+       MAX(CASE WHEN e.event_id = 'sq1' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Square-1`,
+       MAX(CASE WHEN e.event_id = '444bf' THEN IFNULL(r.world_rank, e.last_rank) END) AS `4x4 blindfolded`,
+       MAX(CASE WHEN e.event_id = '555bf' THEN IFNULL(r.world_rank, e.last_rank) END) AS `5x5 blindfolded`,
+       MAX(CASE WHEN e.event_id = '333ft' THEN IFNULL(r.world_rank, e.last_rank) END) AS `3x3 with feet`,
+       MAX(CASE WHEN e.event_id = 'magic' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Magic`,
+       MAX(CASE WHEN e.event_id = 'mmagic' THEN IFNULL(r.world_rank, e.last_rank) END) AS `Master Magic`
+FROM   persons p
+       CROSS JOIN (SELECT event_id, COUNT(*) + 1 AS last_rank
+                   FROM   ranks_single
+                   WHERE  event_id IN ('222', '333', '444', '555', '666', '777', '333bf', '333mbf', '333fm', '333oh', 'clock', 'minx', 'pyram', 'skewb', 'sq1', '444bf', '555bf', '333ft', 'magic', 'mmagic')
+                   GROUP  BY event_id) e
+       LEFT JOIN ranks_single r ON r.person_id = p.wca_id AND r.event_id = e.event_id
+WHERE  p.sub_id = 1
+       AND p.country_id = 'Italy'
+GROUP  BY p.wca_id, p.name
+ORDER  BY `Sum of world ranks`, p.name
+LIMIT  50
